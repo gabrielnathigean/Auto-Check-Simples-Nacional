@@ -1,0 +1,8 @@
+Simples.zip
+*.tmp
+__pycache__/
+chrome_perfil/
+# dados de clientes
+cnpjs.txt
+resultado*.csv
+!exemplo_*.csv

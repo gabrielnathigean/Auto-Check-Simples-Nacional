@@ -1,0 +1,104 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consulta Optantes · ao vivo</title>
+<style>
+:root{--bg:#000;--fg:#d7ffe3;--g:#3dff7a;--gd:#1f7a3f;--dim:#6c8f78;--amb:#ffd24a;--red:#ff6b6b;--cy:#6ee7ff;--line:#143d24}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);
+ font:15px/1.65 "Cascadia Mono","Cascadia Code",Consolas,"Lucida Console",monospace;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.96);border-bottom:1px solid var(--line);padding:12px 22px 10px;backdrop-filter:blur(4px)}
+.row1{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:15px;letter-spacing:.14em;font-weight:700;color:var(--g)}
+h1 small{color:var(--dim);font-weight:400;letter-spacing:.06em;margin-left:8px}
+.sp{flex:1}
+#st{font-size:13px;color:var(--dim)}#st.on{color:var(--g)}#st.off{color:var(--amb)}
+#st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px;box-shadow:0 0 8px currentColor}
+button{font:inherit;font-size:13px;color:var(--g);background:transparent;border:1px solid var(--gd);padding:5px 14px;cursor:pointer;border-radius:3px}
+a.btn{font:inherit;font-size:13px;color:var(--g);border:1px solid var(--gd);padding:5px 14px;border-radius:3px;text-decoration:none}
+a.btn:hover,button:hover{background:#0b2a17;border-color:var(--g)}button:active{transform:translateY(1px)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);padding:5px 13px 6px;min-width:112px;border-radius:3px;background:#030a05}
+.chip span{display:block;font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.chip b{font-size:22px;color:#fff;font-weight:700;line-height:1.25}
+.chip.a b{color:var(--amb)}.chip.r b{color:var(--red)}.chip.g b{color:var(--g)}
+.geral{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--dim)}
+.geral .bar{flex:1;max-width:none;height:12px}.geral b{color:#fff;min-width:150px;text-align:right}
+main{max-width:1100px;padding:16px 22px 90px}
+.ln{white-space:pre-wrap;word-break:break-word}
+.t{color:#3b6e4d;margin-right:10px;font-size:13px}
+.dim{color:var(--dim)}.ok{color:var(--g)}.warn{color:var(--amb)}.err{color:var(--red)}
+.blk{margin:16px 0 4px;border-left:2px solid var(--gd);padding-left:14px}
+.blk .cmd{color:#fff;font-weight:700}.blk .cmd em{font-style:normal;color:var(--cy)}
+.blk .ln:not(.cmd){padding-left:6px}
+.bar{display:inline-block;width:340px;max-width:100%;height:11px;border:1px solid var(--gd);position:relative;vertical-align:-1px;background:#020b05}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#1fbf55,#3dff7a);box-shadow:0 0 10px #3dff7a66;transition:width .25s linear}
+.pct{margin-left:10px;color:#fff;font-size:13px}
+#cur{display:inline-block;width:9px;height:17px;background:var(--g);vertical-align:-3px;animation:b 1s steps(1) infinite;margin-top:10px}
+@keyframes b{50%{opacity:0}}
+#pausa{display:none;background:#3a2c00;color:var(--amb);border:1px solid #6b5200;padding:6px 22px;font-size:13px;letter-spacing:.08em}
+#pausa.on{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools .sp2{flex:1}
+.chip.v b{color:var(--cy)}
+.vazio{color:var(--dim);padding:30px 0}
+</style></head><body>
+<header>
+ <div class="row1"><h1>CONSULTA OPTANTES<small>Simples · IBS · CBS</small></h1><span class="sp"></span>
+  <span id="st">conectando...</span>
+  <button id="limpar" title="Limpa só a tela. Os dados já gravados no CSV não são apagados.">Limpar painel</button></div>
+ <div class="tools">
+  <a class="btn" href="/modelo.xlsx" download title="Planilha de exemplo (Excel) com as colunas esperadas">Modelo .xlsx</a>
+  <a class="btn" href="/modelo.csv" download title="Planilha de exemplo (CSV) com as colunas esperadas">Modelo .csv</a>
+  <a class="btn" href="/resultado.xlsx" download title="Baixa o resultado atual em Excel, com cores por situação">Baixar resultado .xlsx</a>
+  <a class="btn" href="/resultado.csv" download title="Baixa o resultado atual em CSV">Baixar resultado .csv</a>
+  <span class="sp2"></span>
+  <button id="bpausa" title="Pausa a entrega de novos CNPJs ao trabalhador">Pausar</button>
+  <button id="brefazer" title="Recoloca na fila os CNPJs que deram erro">Refazer erros</button>
+  <button id="baudit" title="Reconsulta no portal uma amostra de quem a etapa 1 deu como NÃO Simples, para medir a defasagem dos dados abertos">Auditar amostra</button>
+  <a class="btn" href="/worker.user.js" title="Instala o trabalhador automático no Tampermonkey (veja o README)">Instalar trabalhador</a>
+ </div>
+ <div class="stats">
+  <div class="chip"><span>Total</span><b id="total">0</b></div>
+  <div class="chip"><span>Regime regular</span><b id="regular">0</b></div>
+  <div class="chip"><span>Simples</span><b id="simples">0</b></div>
+  <div class="chip g"><span>IBS regular: sim</span><b id="ibs_sim">0</b></div>
+  <div class="chip"><span>IBS regular: não</span><b id="ibs_nao">0</b></div>
+  <div class="chip a"><span>Pendentes</span><b id="pendentes">0</b></div>
+  <div class="chip r"><span>Erros</span><b id="erros">0</b></div>
+  <div class="chip"><span>Inválidos</span><b id="invalidos">0</b></div>
+  <div class="chip v"><span>Divergências auditoria</span><b id="divergencias">0</b></div>
+ </div>
+ <div class="geral"><span>PROGRESSO GERAL</span><span class="bar"><i id="gbar"></i></span><b id="gpct">0% (0/0)</b></div>
+</header>
+<div id="pausa">PAUSADO — nenhum CNPJ novo será entregue ao trabalhador até você clicar em Retomar.</div>
+<main><div id="log"></div><span id="cur"></span></main>
+<script>
+const log=document.getElementById('log'),bars={};let auto=true,blk=null;
+const $=id=>document.getElementById(id);
+addEventListener('scroll',()=>{auto=innerHeight+scrollY>=document.body.scrollHeight-80});
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function limparTela(){log.innerHTML='';blk=null;for(const k in bars){clearInterval(bars[k].iv);delete bars[k]}}
+function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json())}
+$('bpausa').onclick=()=>post($('bpausa').dataset.p==='1'?'/api/retomar':'/api/pausar');
+$('brefazer').onclick=()=>post('/api/refazer-erros');
+$('baudit').onclick=()=>{const n=prompt('Quantos CNPJs "não Simples" reconsultar no portal como amostra?','30');if(n)post('/api/auditar',{n:parseInt(n)})};
+$('limpar').onclick=()=>{limparTela();fetch('/api/limpar',{method:'POST'})};
+const es=new EventSource('/eventos');
+es.onopen=()=>{$('st').textContent='ao vivo';$('st').className='on'};
+es.onerror=()=>{$('st').textContent='reconectando...';$('st').className='off'};
+es.onmessage=m=>{const e=JSON.parse(m.data);
+ if(e.limpar){limparTela();return}
+ if(e.stats){const s=e.stats;for(const k in s){const el=$(k);if(el)el.textContent=s[k]}
+  $('pausa').className=s.pausado?'on':'';$('bpausa').textContent=s.pausado?'Retomar':'Pausar';$('bpausa').dataset.p=s.pausado?'1':'0';
+  const pc=s.total?Math.round(100*s.feitos/s.total):0;$('gbar').style.width=pc+'%';$('gpct').textContent=pc+'% ('+s.feitos+'/'+s.total+')';return}
+ if(e.fim){const b=bars[e.fim];if(b){clearInterval(b.iv);b.i.style.width='100%';b.p.textContent='100%  concluído'}return}
+ const d=document.createElement('div');d.className='ln '+(e.cls||'');
+ const hora='<span class="t">'+e.t+'</span>';
+ if(e.cnpj){blk=document.createElement('div');blk.className='blk';
+  d.innerHTML=hora+esc(e.texto).replace(/(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})/,'<em>$1</em>')+'<br><span class="bar"><i></i></span><span class="pct">0%</span>';
+  blk.appendChild(d);log.appendChild(blk);
+  const i=d.querySelector('i'),p=d.querySelector('.pct');let v=0;
+  const iv=setInterval(()=>{v+=(92-v)*0.07;i.style.width=v+'%';p.textContent=Math.floor(v)+'%'},250);bars[e.cnpj]={i,p,iv}}
+ else{d.innerHTML=hora+esc(e.texto);((e.texto.startsWith('  ')&&blk)?blk:log).appendChild(d)}
+ if(auto)scrollTo(0,document.body.scrollHeight)};
+</script></body></html>
