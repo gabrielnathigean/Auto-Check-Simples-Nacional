@@ -1,6 +1,6 @@
 # CLAUDE.md — instruções para quem for evoluir este projeto
 
-Leia primeiro o `README.md` (arquitetura, API do painel, decisões, armadilhas, o que falta).
+Leia primeiro o `README.md` (arquitetura, API do painel, decisões, armadilhas, o que falta). O passo a passo para o usuário final está no `TUTORIAL.md` — mantenha-o em sincronia quando mudar botões, comandos ou fluxo.
 
 ## Objetivo
 Classificar CNPJs: não-Simples ⇒ regime regular; Simples ⇒ consultar no portal da Receita se **optou pelo regime

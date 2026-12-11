@@ -1,5 +1,8 @@
 # Consulta Optantes — Simples Nacional, IBS e CBS em lote
 
+> 👉 **Primeira vez aqui? Siga o [TUTORIAL.md](TUTORIAL.md)** (passo a passo completo: Python, Tampermonkey, planilha, painel e resultado).
+> Este README é a referência técnica (arquitetura, API, decisões).
+
 Ferramenta para classificar uma lista de CNPJs de clientes em:
 
 | Situação | Como é decidida |
